@@ -1,0 +1,12 @@
+.appearance-scope { min-height: 100vh; color: hsl(var(--foreground)); background: hsl(var(--background)); font-size: var(--appearance-font); }
+.appearance-scope .text-sm { font-size: calc(var(--appearance-font) * .875); }
+.appearance-scope .text-xs { font-size: calc(var(--appearance-font) * .75); }
+.appearance-scope .text-base { font-size: var(--appearance-font); }
+.appearance-scope .text-lg { font-size: calc(var(--appearance-font) * 1.125); }
+.appearance-scope .text-xl { font-size: calc(var(--appearance-font) * 1.25); }
+.appearance-scope .text-2xl { font-size: calc(var(--appearance-font) * 1.5); }
+.appearance-scope button:not([role='checkbox']):not([role='switch']):not([role='radio']):not([role='tab']):not([aria-label]) { font-size: var(--appearance-button-font); min-height: var(--appearance-button-height); border-radius: var(--appearance-radius); }
+.appearance-scope .rounded-lg, .appearance-scope .rounded-xl, .appearance-scope .rounded-2xl { border-radius: var(--appearance-radius); }
+.appearance-scope .max-w-lg { max-width: var(--appearance-width); }
+.appearance-scope[data-model='soft'] .bg-card { box-shadow: 0 8px 28px hsl(var(--primary) / .1); border-color: transparent; }
+.appearance-scope[data-model='outlined'] .bg-card { box-shadow: none; border: 2px solid hsl(var(--primary) / .35); }
