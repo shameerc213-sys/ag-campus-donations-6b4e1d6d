@@ -26,6 +26,9 @@ import DuaRequestsManager from '@/components/admin/DuaRequestsManager';
 import PortalLinksCard from '@/components/admin/PortalLinksCard';
 import ClustersManager from '@/components/admin/ClustersManager';
 import BrandingManager from '@/components/admin/BrandingManager';
+import HomeImagesManager from '@/components/admin/HomeImagesManager';
+import AppearanceManager from '@/components/admin/AppearanceManager';
+import HomeButtonsManager from '@/components/admin/HomeButtonsManager';
 
 interface OrgSettings {
   org_name: string;
@@ -93,7 +96,7 @@ const Settings = () => {
         data.forEach(item => {
           settingsObj[item.key] = item.value || '';
         });
-        setSettings(prev => ({ ...prev, ...settingsObj }));
+        setSettings(prev => Object.fromEntries(Object.keys(prev).map(key => [key, settingsObj[key] ?? prev[key as keyof OrgSettings]])) as unknown as OrgSettings);
       }
     } catch (error) {
       console.error('Error fetching settings:', error);
@@ -282,7 +285,7 @@ const Settings = () => {
       </div>
 
       <Tabs defaultValue="org" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="grid w-full grid-cols-6">
           <TabsTrigger value="org" className="flex items-center gap-1">
             <Building className="w-4 h-4" />
             <span className="hidden sm:inline">സ്ഥാപനം</span>
@@ -303,7 +306,17 @@ const Settings = () => {
             <Globe className="w-4 h-4" />
             <span className="hidden sm:inline">ആപ്പ്</span>
           </TabsTrigger>
+          <TabsTrigger value="appearance" aria-label="രൂപവും ഹോം ചിത്രങ്ങളും" className="flex items-center gap-1">
+            <Image className="w-4 h-4" />
+            <span className="hidden sm:inline">രൂപം</span>
+          </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="appearance" className="space-y-4">
+          <HomeImagesManager />
+          <AppearanceManager />
+          <HomeButtonsManager />
+        </TabsContent>
 
         <TabsContent value="clusters" className="space-y-4">
           <ClustersManager />

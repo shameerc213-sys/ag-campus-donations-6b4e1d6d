@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useDonorAuth } from '@/contexts/DonorAuthContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { supabase } from '@/integrations/supabase/client';
-import { ChevronLeft, ChevronRight, Landmark, BookOpen, Phone, HandHeart } from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import PortalHeader from '@/components/portal/PortalHeader';
 import PortalNav from '@/components/portal/PortalNav';
 import campusImage from '@/assets/campus-building.jpg';
 import leader1Image from '@/assets/leader-1.jpg';
 import leader2Image from '@/assets/leader-2.jpg';
+import { useHomeImages } from '@/hooks/useHomeImages';
+import ConfigurableHomeButtons from '@/components/portal/ConfigurableHomeButtons';
 
 interface MediaItem {
   id: string;
@@ -23,6 +25,7 @@ const DonorHome = () => {
   const navigate = useNavigate();
   const [media, setMedia] = useState<MediaItem[]>([]);
   const [currentSlide, setCurrentSlide] = useState(0);
+  const { data: homeImages = {} } = useHomeImages();
 
   useEffect(() => {
     if (!loading && !donor) {
@@ -82,29 +85,6 @@ const DonorHome = () => {
   }
 
   if (!donor) return null;
-
-  const actionButtons = [
-    {
-      to: '/portal/initiatives',
-      icon: Landmark,
-      label: language === 'ml' ? 'അജ്മീർ ഗേറ്റ്\nസംരംഭങ്ങൾ' : 'AG\nInitiatives',
-    },
-    {
-      to: '/portal/gatherings',
-      icon: BookOpen,
-      label: language === 'ml' ? 'ആത്മീയ സദസ്സുകൾ' : 'Spiritual\nGatherings',
-    },
-    {
-      to: '/portal/contacts',
-      icon: Phone,
-      label: language === 'ml' ? 'ബന്ധപ്പെടേണ്ട\nനമ്പറുകൾ' : 'Contact\nNumbers',
-    },
-    {
-      to: '/portal/dua-request',
-      icon: HandHeart,
-      label: language === 'ml' ? 'ദുആ റിക്വസ്റ്റ്' : 'Dua Request',
-    },
-  ];
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -188,15 +168,7 @@ const DonorHome = () => {
           )}
 
           {/* Action Buttons - 2x2 Grid */}
-          <div className="grid grid-cols-2 gap-3">
-            {actionButtons.map(({ to, label }) => (
-              <Link key={to} to={to}>
-                <button className="w-full py-4 px-3 text-sm font-medium border-2 border-primary/40 text-foreground hover:bg-primary/5 rounded-xl whitespace-pre-line leading-tight text-center">
-                  {label}
-                </button>
-              </Link>
-            ))}
-          </div>
+          <ConfigurableHomeButtons />
 
         </div>
 
@@ -206,16 +178,18 @@ const DonorHome = () => {
           <div className="flex justify-center gap-4 px-4 relative z-20">
             <div className="w-32 h-40 rounded-2xl overflow-hidden shadow-lg border-2 border-primary/20">
               <img
-                src={leader2Image}
-                alt="Leader"
+                src={homeImages.home_leader_left_url || leader2Image}
+                alt={language === 'ml' ? 'ഇടതുവശത്തെ നേതാവ്' : 'Left leader'}
+                onError={e => { if (e.currentTarget.getAttribute('src') !== leader2Image) e.currentTarget.src = leader2Image; }}
                 className="w-full h-full object-cover object-top"
                 loading="lazy"
               />
             </div>
             <div className="w-32 h-40 rounded-2xl overflow-hidden shadow-lg border-2 border-foreground/20">
               <img
-                src={leader1Image}
-                alt="Leader"
+                src={homeImages.home_leader_right_url || leader1Image}
+                alt={language === 'ml' ? 'വലതുവശത്തെ നേതാവ്' : 'Right leader'}
+                onError={e => { if (e.currentTarget.getAttribute('src') !== leader1Image) e.currentTarget.src = leader1Image; }}
                 className="w-full h-full object-cover object-top"
                 loading="lazy"
               />
@@ -226,8 +200,9 @@ const DonorHome = () => {
           <div className="-mt-16 relative overflow-hidden">
             <div className="absolute top-0 left-0 right-0 h-24 bg-gradient-to-b from-background to-transparent z-10" />
             <img
-              src={campusImage}
+              src={homeImages.home_campus_url || campusImage}
               alt="Ajmeer Gate Campus"
+              onError={e => { if (e.currentTarget.getAttribute('src') !== campusImage) e.currentTarget.src = campusImage; }}
               className="w-full h-auto block"
             />
           </div>

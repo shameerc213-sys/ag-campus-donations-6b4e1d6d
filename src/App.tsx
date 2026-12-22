@@ -34,6 +34,7 @@ import AssistantInstall from "./pages/assistant/AssistantInstall";
 import { AssistantAuthProvider } from "@/contexts/AssistantAuthContext";
 import { useAuth } from "@/hooks/useAuth";
 import { Navigate } from "react-router-dom";
+import { AppearanceScope } from "@/contexts/AppearanceContext";
 
 const queryClient = new QueryClient();
 
@@ -137,7 +138,7 @@ const App = () => (
           <AuthProvider>
             <DonorAuthProvider>
               <AssistantAuthProvider>
-                <AppRoutes />
+                <AppearanceScope><AppRoutes /></AppearanceScope>
               </AssistantAuthProvider>
             </DonorAuthProvider>
           </AuthProvider>
