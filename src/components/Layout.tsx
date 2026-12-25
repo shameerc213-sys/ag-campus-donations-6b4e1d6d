@@ -49,7 +49,7 @@ const Layout = ({ children }: LayoutProps) => {
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-6 pb-24">
+      <main className="container mx-auto px-4 py-6 pb-24" style={location.pathname === '/settings' ? { maxWidth: '1400px' } : undefined}>
         {children}
       </main>
 

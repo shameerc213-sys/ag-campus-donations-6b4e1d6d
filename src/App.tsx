@@ -57,10 +57,18 @@ const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   return <Layout>{children}</Layout>;
 };
 
+const HomePreview = () => {
+  const { user, loading } = useAuth();
+  if (loading) return <p role="status">മുൻകാഴ്ച ലഭ്യമാക്കുന്നു...</p>;
+  if (!user) return <Navigate to="/auth" replace />;
+  return <div ref={node => { if (node) node.inert = true; }}><DonorHome preview /></div>;
+};
+
 const AppRoutes = () => {
   return (
     <Routes>
       <Route path="/auth" element={<Auth />} />
+      <Route path="/settings/home-preview" element={<HomePreview />} />
       <Route path="/.lovable/oauth/consent" element={<OAuthConsent />} />
       <Route path="/admin/install" element={<AdminInstall />} />
       <Route path="/" element={<Navigate to="/portal" replace />} />

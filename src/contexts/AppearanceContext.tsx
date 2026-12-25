@@ -1,8 +1,8 @@
-import { CSSProperties, ReactNode, useEffect } from 'react';
+import { CSSProperties, ReactNode, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
-import { appearanceVariables, parseAppearance, resolveAppearance } from '@/lib/appearance';
+import { AppearanceStyle, appearanceStyleSchema, appearanceVariables, parseAppearance, resolveAppearance } from '@/lib/appearance';
 
 export const appearanceQueryKey = ['appearance-config'];
 export function useAppearanceConfig() {
@@ -19,7 +19,20 @@ export function useAppearanceConfig() {
 export function AppearanceScope({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
   const { data } = useAppearanceConfig();
-  const style = data && resolveAppearance(data, pathname);
+  const queryClient = useQueryClient();
+  const [previewStyle, setPreviewStyle] = useState<AppearanceStyle>();
+  useEffect(() => {
+    const receive = (event: MessageEvent) => {
+      if (window.parent === window || event.source !== window.parent || event.origin !== window.location.origin) return;
+      if (event.data?.type === 'refresh-home-preview') { void queryClient.invalidateQueries({ queryKey: ['home-images'] }); return; }
+      if (event.data?.type !== 'appearance-preview') return;
+      const parsed = appearanceStyleSchema.safeParse(event.data.style);
+      if (parsed.success) setPreviewStyle(parsed.data);
+    };
+    window.addEventListener('message', receive);
+    return () => window.removeEventListener('message', receive);
+  }, [queryClient]);
+  const style = previewStyle || (data && resolveAppearance(data, pathname));
   useEffect(() => {
     if (!style) return;
     const root = document.documentElement;
